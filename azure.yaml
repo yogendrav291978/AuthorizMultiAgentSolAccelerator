@@ -11,51 +11,56 @@ services:
     clinical-reviewer-agent:
         project: ./agents/clinical
         host: azure.ai.agent
+        $ref: ./agents/clinical/agent.yaml
         language: docker
         docker:
             remoteBuild: true
-        config:
-            container:
-                resources:
-                    cpu: "1"
-                    memory: 2Gi
-            startupCommand: python main.py
+        env:
+            MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+            AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+            AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
+            OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
+            MCP_ICD10_CODES: https://hcls.mcp.claude.com/icd10_codes/mcp
+            MCP_PUBMED: https://pubmed.mcp.claude.com/mcp
+            MCP_CLINICAL_TRIALS: https://hcls.mcp.claude.com/clinical_trials/mcp
     compliance-agent:
         project: ./agents/compliance
         host: azure.ai.agent
+        $ref: ./agents/compliance/agent.yaml
         language: docker
         docker:
             remoteBuild: true
-        config:
-            container:
-                resources:
-                    cpu: "0.5"
-                    memory: 1Gi
-            startupCommand: python main.py
+        env:
+            MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+            AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+            AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
+            OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
     coverage-assessment-agent:
         project: ./agents/coverage
         host: azure.ai.agent
+        $ref: ./agents/coverage/agent.yaml
         language: docker
         docker:
             remoteBuild: true
-        config:
-            container:
-                resources:
-                    cpu: "1"
-                    memory: 2Gi
-            startupCommand: python main.py
+        env:
+            MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+            AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+            AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
+            OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
+            MCP_NPI_REGISTRY: https://hcls.mcp.claude.com/npi_registry/mcp
+            MCP_CMS_COVERAGE: https://hcls.mcp.claude.com/cms_coverage/mcp
     synthesis-agent:
         project: ./agents/synthesis
         host: azure.ai.agent
+        $ref: ./agents/synthesis/agent.yaml
         language: docker
         docker:
             remoteBuild: true
-        config:
-            container:
-                resources:
-                    cpu: "1"
-                    memory: 2Gi
-            startupCommand: python main.py
+        env:
+            MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+            AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+            AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
+            OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
 hooks:
     postdeploy:
         windows:
@@ -486,7 +491,11 @@ hooks:
                     printf "${Cyan} 1. GlobalStandard  - No data residency guarantee, available in all supported regions${NC}\n"
                     printf "${Cyan} 2. DataZoneStandard - Data stays within geographic zone (US/EU), East US 2 only${NC}\n\n"
                     printf "${White} Enter choice [1 or 2] (default: 1): ${NC}"
-                    read -r CHOICE
+                    if [ "${AZD_NON_INTERACTIVE:-false}" = "true" ] || [ ! -t 0 ]; then
+                      CHOICE="1"
+                    else
+                      read -r CHOICE
+                    fi
                     if [ "$CHOICE" = "2" ]; then
                       SKU="DataZoneStandard"
                     else
@@ -710,11 +719,13 @@ hooks:
                   printf "\n${Yellow}===============================================================${NC}\n"
 
                   # Ask for confirmation
-                  printf " Proceed with deployment? (Y/n) "
-                  read -r CONFIRM
-                  if [ -n "$CONFIRM" ] && [ "$CONFIRM" != "y" ] && [ "$CONFIRM" != "Y" ] && [ "$CONFIRM" != "yes" ]; then
-                    printf "\n${Yellow} Deployment cancelled by user.${NC}\n\n"
-                    exit 1
+                  if [ "${AZD_NON_INTERACTIVE:-false}" != "true" ] && [ -t 0 ]; then
+                    printf " Proceed with deployment? (Y/n) "
+                    read -r CONFIRM
+                    if [ -n "$CONFIRM" ] && [ "$CONFIRM" != "y" ] && [ "$CONFIRM" != "Y" ] && [ "$CONFIRM" != "yes" ]; then
+                      printf "\n${Yellow} Deployment cancelled by user.${NC}\n\n"
+                      exit 1
+                    fi
                   fi
                   printf "\n"
                 fi
