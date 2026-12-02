@@ -679,76 +679,96 @@ requiredVersions:
     extensions:
         azure.ai.agents: '>= 0.1.27-preview'
 services:
-    clinical-reviewer-agent:
-        $ref: ./agents/clinical/agent.yaml
-        config:
-            container:
-                resources:
-                    cpu: "0.25"
-                    memory: 0.5Gi
-        docker:
-            remoteBuild: true
-        env:
-            AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
-            AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
-            MCP_CLINICAL_TRIALS: https://hcls.mcp.claude.com/clinical_trials/mcp
-            MCP_ICD10_CODES: https://hcls.mcp.claude.com/icd10_codes/mcp
-            MCP_PUBMED: https://pubmed.mcp.claude.com/mcp
-            MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
-            OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
-        host: azure.ai.agent
-        language: docker
-        project: ./agents/clinical
-    compliance-agent:
-        $ref: ./agents/compliance/agent.yaml
-        config:
-            container:
-                resources:
-                    cpu: "0.25"
-                    memory: 0.5Gi
-        docker:
-            remoteBuild: true
-        env:
-            AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
-            AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
-            MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
-            OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
-        host: azure.ai.agent
-        language: docker
-        project: ./agents/compliance
-    coverage-assessment-agent:
-        $ref: ./agents/coverage/agent.yaml
-        config:
-            container:
-                resources:
-                    cpu: "0.25"
-                    memory: 0.5Gi
-        docker:
-            remoteBuild: true
-        env:
-            AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
-            AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
-            MCP_CMS_COVERAGE: https://hcls.mcp.claude.com/cms_coverage/mcp
-            MCP_NPI_REGISTRY: https://hcls.mcp.claude.com/npi_registry/mcp
-            MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
-            OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
-        host: azure.ai.agent
-        language: docker
-        project: ./agents/coverage
-    synthesis-agent:
-        $ref: ./agents/synthesis/agent.yaml
-        config:
-            container:
-                resources:
-                    cpu: "0.25"
-                    memory: 0.5Gi
-        docker:
-            remoteBuild: true
-        env:
-            AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
-            AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
-            MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
-            OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
-        host: azure.ai.agent
-        language: docker
-        project: ./agents/synthesis
+  clinical-reviewer-agent:
+    project: ./agents/clinical
+    host: azure.ai.agent
+    kind: hosted
+    name: clinical-reviewer-agent
+    language: docker
+
+    docker:
+      remoteBuild: true
+
+    container:
+      resources:
+        cpu: "0.25"
+        memory: 0.5Gi
+
+    env:
+      AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
+      AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+
+      MCP_CLINICAL_TRIALS: https://hcls.mcp.claude.com/clinical_trials/mcp
+      MCP_ICD10_CODES: https://hcls.mcp.claude.com/icd10_codes/mcp
+      MCP_PUBMED: https://pubmed.mcp.claude.com/mcp
+
+      MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+      OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
+        
+  compliance-agent:
+    project: ./agents/compliance
+    host: azure.ai.agent
+    kind: hosted
+    name: compliance-agent
+    language: docker
+
+    docker:
+      remoteBuild: true
+
+    container:
+      resources:
+        cpu: "0.25"
+        memory: 0.5Gi
+
+    env:
+      AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
+      AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+      MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+      OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
+        
+  coverage-assessment-agent:
+    project: ./agents/coverage
+    host: azure.ai.agent
+    kind: hosted
+    name: coverage-assessment-agent
+    language: docker
+
+    docker:
+      remoteBuild: true
+
+    container:
+      resources:
+        cpu: "0.25"
+        memory: 0.5Gi
+
+    env:
+      AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
+      AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+
+      MCP_CMS_COVERAGE: https://hcls.mcp.claude.com/cms_coverage/mcp
+      MCP_NPI_REGISTRY: https://hcls.mcp.claude.com/npi_registry/mcp
+
+      MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+      OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING}
+        
+  synthesis-agent:
+    project: ./agents/synthesis
+    host: azure.ai.agent
+    kind: hosted
+    name: synthesis-agent
+    language: docker
+
+    docker:
+      remoteBuild: true
+
+    container:
+      resources:
+        cpu: "0.25"
+        memory: 0.5Gi
+
+    env:
+      AZURE_AI_PROJECT_ENDPOINT: ${AI_FOUNDRY_PROJECT_ENDPOINT}
+      AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+      MODEL_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME}
+      OTEL_CONNECTION_STRING: ${APPLICATION_INSIGHTS_CONNECTION_STRING} 
+          
